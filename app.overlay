@@ -1,0 +1,59 @@
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <dt-bindings/pinctrl/esp32-pinctrl.h>
+
+/ {
+    aliases {
+        green-led = &app_green_led;
+        red-led = &app_red_led;
+    };
+
+    leds {
+        app_green_led: app_green_led {
+            gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+            label = "Green temperature normal LED";
+        };
+
+        app_red_led: app_red_led {
+            gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+            label = "Red high temperature LED";
+        };
+    };
+};
+
+&pinctrl {
+    app_i2c0_pins: app_i2c0_pins {
+        group1 {
+            pinmux = <I2C0_SDA_GPIO13>,
+                     <I2C0_SCL_GPIO14>;
+            bias-pull-up;
+            drive-open-drain;
+            output-high;
+        };
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_STANDARD>;
+
+    sda-gpios = <&gpio0 13 GPIO_OPEN_DRAIN>;
+    scl-gpios = <&gpio0 14 GPIO_OPEN_DRAIN>;
+
+    pinctrl-0 = <&app_i2c0_pins>;
+    pinctrl-names = "default";
+
+    bme280: bme280@76 {
+        compatible = "bosch,bme280";
+        reg = <0x76>;
+        status = "okay";
+    };
+};
+
+&spi2 {
+    status = "disabled";
+};
+
+&sdhc0 {
+    status = "disabled";
+};
